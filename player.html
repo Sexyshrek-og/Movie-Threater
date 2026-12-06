@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --velvet:#1a0e15;
+  --curtain:#34121f;
+  --curtain-2:#4a1a2b;
+  --brass:#e9b95f;
+  --brass-dim:#b88c3e;
+  --ivory:#f6eddb;
+  --muted:#a8969b;
+  --line:rgba(246,237,219,.12);
+  --ok:#8fd19e;
+  --danger:#ff8a8a;
+  --ease:cubic-bezier(.22,.8,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--velvet);color:var(--ivory);
+  font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:8px}
+
+#app{position:relative;height:100vh;width:100%;
+  background:
+    radial-gradient(900px 420px at 50% -10%, rgba(233,185,95,.16), transparent 70%),
+    linear-gradient(180deg,var(--curtain) 0,var(--velvet) 55%);}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;
+  transform:scale(.985);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s}
+.view.active{opacity:1;visibility:visible;transform:none}
+
+/* ---------- Home ---------- */
+#home{align-items:center;justify-content:center;padding:24px;gap:36px;overflow:auto}
+.brand{text-align:center}
+.brand h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(34px,6vw,56px);
+  letter-spacing:-.02em;line-height:1.05}
+.brand p{margin-top:12px;color:var(--muted);font-size:clamp(15px,2vw,18px)}
+.tickets{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;width:100%;max-width:820px}
+.ticket{position:relative;flex:1 1 340px;max-width:400px;padding:28px 28px 26px;border-radius:18px;
+  background:linear-gradient(160deg,var(--curtain-2),var(--curtain));border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:14px;
+  -webkit-mask:radial-gradient(circle 11px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,
+               radial-gradient(circle 11px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 11px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,
+               radial-gradient(circle 11px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;}
+.ticket h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:24px}
+.ticket p{color:var(--muted);font-size:15px;line-height:1.5;min-height:46px}
+.ticket .perf{border-top:2px dashed var(--line);margin:4px -28px 2px}
+.btn{padding:13px 20px;border-radius:12px;font-weight:600;transition:transform .15s var(--ease),background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--brass);color:#2a1a05;box-shadow:0 6px 22px rgba(233,185,95,.22)}
+.btn-primary:hover{background:#f2c874}
+.btn-ghost{background:rgba(246,237,219,.07);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(246,237,219,.13)}
+.btn[disabled]{opacity:.5;cursor:default}
+.code-input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(0,0,0,.28);text-align:center;font-size:22px;font-weight:600;letter-spacing:.35em;
+  text-transform:uppercase;transition:border-color .2s,box-shadow .2s}
+.code-input::placeholder{color:rgba(246,237,219,.25);letter-spacing:.35em}
+.code-input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 3px rgba(233,185,95,.18)}
+
+/* ---------- Room ---------- */
+#room{padding:14px 16px 16px;gap:12px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar .spacer{flex:1}
+.leave{padding:9px 14px;border-radius:10px;background:rgba(246,237,219,.07);border:1px solid var(--line);
+  font-size:14px;font-weight:500;transition:background .2s}
+.leave:hover{background:rgba(255,138,138,.16)}
+.stub{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:10px;
+  background:linear-gradient(90deg,var(--curtain-2),var(--curtain));border:1px solid var(--line)}
+.stub small{color:var(--muted);font-size:13px}
+.stub b{font-family:'Fraunces',Georgia,serif;font-size:20px;font-weight:600;letter-spacing:.18em;color:var(--brass)}
+.copy{padding:6px 11px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(246,237,219,.09);transition:background .2s}
+.copy:hover{background:rgba(246,237,219,.17)}
+.seats{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.seat{width:22px;height:22px;color:rgba(246,237,219,.22);transition:color .35s var(--ease),transform .35s var(--ease)}
+.seat.taken{color:var(--brass);transform:translateY(-2px)}
+.seats span{font-size:13px;color:var(--muted);margin-left:2px;min-width:56px}
+.pill{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:background .3s}
+.pill.live .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(143,209,158,.6);animation:pulse 1.8s infinite}
+.pill.live{color:var(--ivory)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(143,209,158,0)}100%{box-shadow:0 0 0 0 rgba(143,209,158,0)}}
+
+.stage{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:#000;
+  border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.stage.expanded{position:fixed;inset:0;z-index:50;border-radius:0;border:0}
+video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.empty,.tap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;text-align:center;padding:24px;
+  background:radial-gradient(600px 300px at 50% 40%,rgba(233,185,95,.10),transparent 70%),#0d070b;
+  transition:opacity .4s var(--ease),visibility .4s}
+.empty.hide,.tap.hide{opacity:0;visibility:hidden;pointer-events:none}
+.tap{background:rgba(13,7,11,.82);backdrop-filter:blur(6px);z-index:3}
+.empty h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(20px,3vw,28px)}
+.empty p{color:var(--muted);max-width:380px;line-height:1.5;font-size:15px}
+.reel{width:54px;height:54px;color:var(--brass)}
+.waiting .reel{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.controls{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:30px 16px 14px;
+  background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);opacity:0;transition:opacity .25s;z-index:2}
+.stage:hover .controls,.stage:focus-within .controls{opacity:1}
+.ibtn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(246,237,219,.1);transition:background .2s}
+.ibtn:hover{background:rgba(246,237,219,.22)}
+.ibtn svg{width:20px;height:20px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:110px;height:4px;border-radius:4px;background:rgba(246,237,219,.3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--brass);border:0}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--brass);border:0}
+.controls .spacer{flex:1}
+.hidden{display:none!important}
+
+.toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,20px);padding:11px 18px;border-radius:12px;
+  background:var(--ivory);color:#2a1a05;font-weight:500;font-size:14px;opacity:0;pointer-events:none;
+  transition:all .35s var(--ease);z-index:100;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--danger)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+@media (max-width:560px){.stub small{display:none}.seats span{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="home" class="view active">
+    <div class="brand">
+      <h1>Cinema Room</h1>
+      <p>One person plays the film. Up to four friends watch along.</p>
+    </div>
+    <div class="tickets">
+      <div class="ticket">
+        <h2>Host a screening</h2>
+        <p>Pick a film from your own device and share the room code with your guests.</p>
+        <div class="perf"></div>
+        <button class="btn btn-primary" id="hostBtn">Start a room</button>
+      </div>
+      <div class="ticket">
+        <h2>Join a screening</h2>
+        <p>Enter the six-character code your host sent you.</p>
+        <div class="perf"></div>
+        <input class="code-input" id="codeInput" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" aria-label="Room code">
+        <button class="btn btn-ghost" id="joinBtn">Take a seat</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM -->
+  <section id="room" class="view">
+    <div class="bar">
+      <button class="leave" id="leaveBtn">Leave room</button>
+      <div class="stub"><small>Room code</small><b id="codeText">------</b>
+        <button class="copy" id="copyBtn">Copy</button></div>
+      <div class="seats" id="seats" aria-live="polite"></div>
+      <div class="spacer"></div>
+      <div class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Connecting…</span></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <video id="video" playsinline></video>
+
+      <div class="empty" id="empty">
+        <svg class="reel" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="3.5"/><circle cx="24" cy="11" r="4"/><circle cx="24" cy="37" r="4"/><circle cx="11" cy="24" r="4"/><circle cx="37" cy="24" r="4"/></svg>
+        <h3 id="emptyTitle"></h3>
+        <p id="emptyText"></p>
+        <button class="btn btn-primary hidden" id="pickBtn">Choose a film</button>
+        <input type="file" id="fileInput" accept="video/*" class="hidden">
+      </div>
+
+      <div class="tap hide" id="tap">
+        <h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:26px">The film is rolling</h3>
+        <button class="btn btn-primary" id="tapBtn">Tap to watch</button>
+      </div>
+
+      <div class="controls hidden" id="viewerControls">
+        <button class="ibtn" id="muteBtn" aria-label="Mute or unmute"></button>
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+        <div class="spacer"></div>
+        <button class="ibtn" id="fsBtn" aria-label="Full screen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const MAX_VIEWERS = 4;
+  const PREFIX = 'cinemaroom-v1-';
+  // STUN works for most home networks. For strict corporate/mobile networks add a TURN server here.
+  const ICE = { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+    // { urls: 'turn:YOUR_TURN_HOST:443', username: '...', credential: '...' },
+  ]};
+
+  const $ = id => document.getElementById(id);
+  const video = $('video'), stage = $('stage');
+  let role = null, peer = null, roomCode = '';
+  // host state
+  const viewers = new Map();            // peerId -> {conn, call}
+  let stream = null, needsBroadcast = false, objectUrl = null;
+  // viewer state
+  let hostConn = null, joinTimer = null;
+
+  /* ---------- helpers ---------- */
+  const ICONS = {
+    seat:`<svg class="seat" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a2 2 0 0 1 2 2v7H4V5a2 2 0 0 1 2-2z"/><path d="M3 13h18v3a2 2 0 0 1-2 2v3h-2v-3H7v3H5v-3a2 2 0 0 1-2-2v-3z"/></svg>`,
+    vol:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`,
+    mute:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>`
+  };
+  let toastTimer;
+  function toast(msg, err=false){
+    const t=$('toast'); t.textContent=msg; t.className='toast show'+(err?' err':'');
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+  }
+  function show(id){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id)); }
+  function status(text, live=false){ $('statusText').textContent=text; $('statusPill').classList.toggle('live',live); }
+  function genCode(){
+    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c='';
+    const a=crypto.getRandomValues(new Uint8Array(6)); a.forEach(n=>c+=chars[n%chars.length]); return c;
+  }
+  function renderSeats(n){
+    $('seats').innerHTML = Array.from({length:MAX_VIEWERS},(_,i)=>ICONS.seat.replace('class="seat"',`class="seat ${i<n?'taken':''}"`)).join('')
+      + `<span>${n} of ${MAX_VIEWERS} seats</span>`;
+  }
+  function setEmpty(title, text, {pick=false, spin=false}={}){
+    $('emptyTitle').textContent=title; $('emptyText').textContent=text;
+    $('pickBtn').classList.toggle('hidden',!pick);
+    $('empty').classList.toggle('waiting',spin);
+    $('empty').classList.remove('hide');
+  }
+  function resetAll(){
+    clearTimeout(joinTimer);
+    try{ viewers.forEach(v=>{v.call&&v.call.close(); v.conn&&v.conn.close();}); }catch(e){}
+    viewers.clear();
+    if(hostConn){ try{hostConn.close()}catch(e){} hostConn=null; }
+    if(peer){ try{peer.destroy()}catch(e){} peer=null; }
+    if(objectUrl){ URL.revokeObjectURL(objectUrl); objectUrl=null; }
+    video.pause(); video.removeAttribute('src'); video.srcObject=null; video.load();
+    stream=null; needsBroadcast=false; role=null;
+    stage.classList.remove('expanded');
+    $('tap').classList.add('hide');
+  }
+  function goHome(){ resetAll(); show('home'); }
+
+  /* ---------- HOST ---------- */
+  function startHost(attempt=0){
+    $('hostBtn').disabled=true;
+    role='host';
+    const code=genCode();
+    peer=new Peer(PREFIX+code,{config:ICE,debug:0});
+    peer.on('open',()=>{
+      roomCode=code; $('codeText').textContent=code;
+      video.controls=true; video.muted=false;
+      $('viewerControls').classList.add('hidden');
+      renderSeats(0); status('Waiting for a film');
+      setEmpty('Choose tonight’s film','Pick a video file from your device. Guests see exactly what you play, pause and skip.',{pick:true});
+      show('room'); $('hostBtn').disabled=false;
+    });
+    peer.on('connection',conn=>{
+      conn.on('open',()=>{
+        if(viewers.size>=MAX_VIEWERS){
+          conn.send({type:'full'}); setTimeout(()=>conn.close(),400); return;
+        }
+        viewers.set(conn.peer,{conn,call:null});
+        syncSeats(); toast('A guest took a seat');
+        if(stream) callViewer(conn.peer);
+      });
+      conn.on('close',()=>removeViewer(conn.peer));
+      conn.on('error',()=>removeViewer(conn.peer));
+    });
+    peer.on('error',e=>{
+      if(e.type==='unavailable-id' && attempt<5){ try{peer.destroy()}catch(_){} return startHost(attempt+1); }
+      $('hostBtn').disabled=false;
+      toast('Couldn’t start the room. Check your connection and try again.',true);
+      if(!$('room').classList.contains('active')) resetAll();
+    });
+    peer.on('disconnected',()=>{ try{peer.reconnect()}catch(e){} });
+  }
+  function syncSeats(){
+    renderSeats(viewers.size);
+    viewers.forEach(v=>{ try{v.conn.send({type:'count',n:viewers.size})}catch(e){} });
+  }
+  function removeViewer(id){
+    const v=viewers.get(id); if(!v) return;
+    try{v.call&&v.call.close()}catch(e){}
+    viewers.delete(id); syncSeats(); toast('A guest left');
+  }
+  function callViewer(id){
+    const v=viewers.get(id); if(!v||!stream) return;
+    try{v.call&&v.call.close()}catch(e){}
+    v.call=peer.call(id,stream);
+  }
+  function startBroadcast(){
+    const cap=video.captureStream||video.mozCaptureStream;
+    if(!cap){ toast('This browser can’t share video. Use Chrome, Edge or Firefox on a computer.',true); return; }
+    stream=cap.call(video);
+    viewers.forEach((_,id)=>callViewer(id));
+    status('Live to your guests',true);
+  }
+  function loadFile(file){
+    if(!file) return;
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl=URL.createObjectURL(file);
+    needsBroadcast=true;
+    video.src=objectUrl;
+    $('empty').classList.add('hide');
+    status('Press play to start');
+    video.play().catch(()=>{});
+  }
+  video.addEventListener('playing',()=>{
+    if(role==='host' && needsBroadcast){ needsBroadcast=false; startBroadcast(); }
+  });
+  video.addEventListener('error',()=>{
+    if(role==='host' && video.src){
+      toast('That file can’t be played in this browser. Try an MP4 or WebM.',true);
+      setEmpty('Choose tonight’s film','Pick a video file from your device. MP4 and WebM work best.',{pick:true});
+    }
+  });
+  $('pickBtn').onclick=()=>$('fileInput').click();
+  $('fileInput').onchange=e=>{ loadFile(e.target.files[0]); e.target.value=''; };
+  // drag & drop a film onto the stage
+  stage.addEventListener('dragover',e=>{ if(role==='host') e.preventDefault(); });
+  stage.addEventListener('drop',e=>{ if(role==='host'){ e.preventDefault(); loadFile(e.dataTransfer.files[0]); }});
+
+  /* ---------- VIEWER ---------- */
+  function startJoin(){
+    const code=$('codeInput').value.trim().toUpperCase();
+    if(code.length!==6){ toast('Room codes have six characters.',true); return; }
+    $('joinBtn').disabled=true; role='viewer'; roomCode=code;
+    peer=new Peer({config:ICE,debug:0});
+    const fail=(msg)=>{ toast(msg,true); $('joinBtn').disabled=false; resetAll(); show('home'); };
+    peer.on('open',()=>{
+      hostConn=peer.connect(PREFIX+code,{reliable:true});
+      joinTimer=setTimeout(()=>fail('Couldn’t find that room. Check the code and try again.'),12000);
+      hostConn.on('open',()=>{
+        clearTimeout(joinTimer);
+        $('codeText').textContent=code; video.controls=false;
+        $('viewerControls').classList.remove('hidden');
+        renderSeats(1); status('Connected');
+        setEmpty('Waiting for the host','The film will start here as soon as the host presses play.',{spin:true});
+        show('room'); $('joinBtn').disabled=false;
+      });
+      hostConn.on('data',m=>{
+        if(m.type==='full') fail('This room already has four guests.');
+        if(m.type==='count') renderSeats(m.n);
+      });
+      hostConn.on('close',()=>{ if(role==='viewer'){ toast('The host closed the room.'); goHome(); }});
+    });
+    peer.on('call',call=>{
+      call.answer();
+      call.on('stream',s=>{
+        video.srcObject=s; video.muted=false;
+        $('empty').classList.add('hide');
+        status('Watching live',true);
+        video.play().catch(()=>$('tap').classList.remove('hide'));
+      });
+      call.on('close',()=>{ if(role==='viewer') setEmpty('Waiting for the host','The film will resume when the host starts it again.',{spin:true}); });
+    });
+    peer.on('error',e=>{
+      if(e.type==='peer-unavailable') fail('Couldn’t find that room. Check the code and try again.');
+      else if(role==='viewer' && !$('room').classList.contains('active')) fail('Connection failed. Please try again.');
+    });
+  }
+  $('tapBtn').onclick=()=>{ video.play(); $('tap').classList.add('hide'); };
+
+  // viewer controls
+  function syncVolIcon(){ $('muteBtn').innerHTML = (video.muted||video.volume===0)?ICONS.mute:ICONS.vol; }
+  $('muteBtn').onclick=()=>{ video.muted=!video.muted; syncVolIcon(); };
+  $('vol').oninput=e=>{ video.volume=+e.target.value; video.muted=(+e.target.value===0); syncVolIcon(); };
+  $('fsBtn').onclick=async()=>{
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    if(stage.classList.contains('expanded')){ stage.classList.remove('expanded'); return; }
+    try{ await stage.requestFullscreen(); }catch(e){ stage.classList.add('expanded'); }
+  };
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') stage.classList.remove('expanded'); });
+  syncVolIcon();
+
+  /* ---------- Shared UI ---------- */
+  $('hostBtn').onclick=()=>startHost();
+  $('joinBtn').onclick=startJoin;
+  $('codeInput').addEventListener('keydown',e=>{ if(e.key==='Enter') startJoin(); });
+  $('leaveBtn').onclick=goHome;
+  $('copyBtn').onclick=async()=>{
+    try{ await navigator.clipboard.writeText(roomCode); }
+    catch(e){
+      const t=document.createElement('textarea'); t.value=roomCode; document.body.appendChild(t);
+      t.select(); document.execCommand('copy'); t.remove();
+    }
+    toast('Room code copied');
+  };
+  window.addEventListener('beforeunload',()=>{ try{peer&&peer.destroy()}catch(e){} });
+})();
+</script>
+</body>
+</html>
